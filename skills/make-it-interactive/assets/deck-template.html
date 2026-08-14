@@ -568,8 +568,7 @@ function hl(line,o){
                        'class','int','void','def','function','var','let','const','and','or','not','new','print'];
   code=esc(code);
   if(kws.length)code=code.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'),'<span class="kw">$1</span>');
-  code=code.replace(/\b([A-Za-z_][A-Za-z0-9_]*)(\s*\()/g,function(all,name,tail){
-    return /class="kw"/.test(name)?all:'<span class="fn">'+name+'</span>'+tail;});
+  code=code.replace(/\b([A-Za-z_][A-Za-z0-9_]*)(\s*\()/g,'<span class="fn">$1</span>$2');
   code=code.replace(/\b(\d+)\b/g,'<span class="nu">$1</span>');
   return code+(cm?'<span class="cm">'+esc(cm)+'</span>':'');
 }
@@ -1372,9 +1371,14 @@ function runCheck(){
 
   var demos=SL.filter(function(s){return s.demo;}).length;
   if(demos)console.warn('DECK-CHECK: '+demos+' demo slide(s) still in the deck - delete them.');
+  /* the whole point is one emailable file - warn before it stops being that */
+  var mb=0;
+  try{mb=new Blob([document.documentElement.outerHTML]).size/1048576;}catch(e){}
+  if(mb>5)console.warn('DECK-CHECK: deck is '+mb.toFixed(1)+' MB. Over ~5 MB it is slow to '+
+    'open and awkward to email - shrink or drop embedded images.');
   var errs=issues.filter(function(x){return x.px>4;});
   window.__deckCheck={ok:errs.length===0,errors:errs.length,warnings:issues.length-errs.length,
-                      slides:SL.length,demoSlides:demos,
+                      slides:SL.length,demoSlides:demos,sizeMB:Math.round(mb*10)/10,
                       issues:issues.map(function(x){
                         return {slide:x.slide+1,title:x.title,step:x.step,sel:x.sel,kind:x.kind,px:x.px};})};
   console.log('DECK-CHECK: '+SL.length+' slides, '+errs.length+' error(s), '+
