@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+
+<!-- ============================================================ -->
+<!-- ===== 1. DECK IDENTITY - EDIT (start) ====================== -->
+<!-- ============================================================ -->
+<title>Interactive Deck</title>
+<!-- ===== 1. DECK IDENTITY - EDIT (end) ======================== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================== */
+/* ===== 2. THEME TOKENS - EDIT (start) ========================= */
+/* ============================================================== */
+:root{
+  /* --- the two knobs. Change these first. --- */
+  --accent:#1B4F9C;      /* structure: headings, borders, keywords, diagram nodes */
+  --now:#E8A317;         /* "this is happening right now": current line / node / step */
+                         /* KEEP THESE TWO DIFFERENT HUES. Never make --now a blue. */
+
+  /* --- text --- */
+  --ink:#0B2545;         /* headings, strongest text */
+  --ink-2:#22384F;       /* body copy */
+  --ink-3:#2A3F58;       /* list copy */
+  --muted:#5B6B85;       /* secondary text */
+  --muted-2:#8C9BB2;     /* small labels, footer */
+  --faint:#B9C7DC;       /* line numbers, empty states */
+
+  /* --- surfaces --- */
+  --surface:#ffffff;     /* slide + panel background */
+  --surface-2:#FBFCFE;   /* inset blocks */
+  --surface-3:#F5F8FD;   /* inline code chips */
+  --page-a:#F2F7FF;      /* page background wash 1 */
+  --page-b:#FBF4E6;      /* page background wash 2 */
+
+  /* --- derived from --accent --- */
+  --accent-2:#3A79D6;
+  --accent-wash:#EDF3FC;
+  --accent-edge:#D8E5F8;
+
+  /* --- derived from --now --- */
+  --now-wash:#FDF3DE;
+  --now-edge:#F0D497;
+  --now-deep:#8A5B00;    /* text on --now-wash */
+  --now-ink:#3E2A00;     /* text on solid --now */
+
+  /* --- semantic states --- */
+  --ok:#0E9F6E;  --ok-wash:#E6F7F0;  --ok-edge:#B7E6D3;  --ok-deep:#0A6B4A;
+  --bad:#D6336C; --bad-wash:#FDECF1; --bad-edge:#F3D2D2; --bad-deep:#9B1440;
+
+  /* --- structure --- */
+  --line:#DCE6F4;        /* default border */
+  --line-2:#EEF3FA;      /* hairline divider */
+  --line-3:#C7D6EB;      /* diagram strokes: edges, arrows */
+
+  /* --- syntax --- */
+  --syn-kw:var(--accent); --syn-fn:var(--bad); --syn-num:#7C3AED; --syn-cm:#9AA9BE;
+
+  /* --- type --- */
+  --font-display:"Space Grotesk","IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  /* --- geometry & timing --- */
+  --radius:22px; --radius-2:16px; --radius-3:13px;
+  --ink-life:3000; --ink-fade:1400; --autoplay:650;
+}
+
+/* Derive the whole palette from --accent alone. Delete this block to use the
+   literal values above instead. Set --now separately: it must stay a contrasting hue. */
+@supports (color: color-mix(in oklab, #000, #fff)){
+  :root{
+    --accent-2:    color-mix(in oklab, var(--accent) 78%, #fff);
+    --accent-wash: color-mix(in oklab, var(--accent)  8%, #fff);
+    --accent-edge: color-mix(in oklab, var(--accent) 18%, #fff);
+    --line:        color-mix(in oklab, var(--accent) 14%, #fff);
+    --line-2:      color-mix(in oklab, var(--accent)  6%, #fff);
+    --line-3:      color-mix(in oklab, var(--accent) 26%, #fff);
+    --faint:       color-mix(in oklab, var(--accent) 32%, #fff);
+    --ink:         color-mix(in oklab, var(--accent) 34%, #06101E);
+    --surface-3:   color-mix(in oklab, var(--accent)  5%, #fff);
+    --page-a:      color-mix(in oklab, var(--accent)  6%, #fff);
+    --now-wash:    color-mix(in oklab, var(--now)   14%, #fff);
+    --now-edge:    color-mix(in oklab, var(--now)   42%, #fff);
+    --now-deep:    color-mix(in oklab, var(--now)   55%, #2A1A00);
+    --page-b:      color-mix(in oklab, var(--now)    9%, #fff);
+    --ok-wash:     color-mix(in oklab, var(--ok)    10%, #fff);
+    --ok-edge:     color-mix(in oklab, var(--ok)    28%, #fff);
+    --bad-wash:    color-mix(in oklab, var(--bad)    9%, #fff);
+    --bad-edge:    color-mix(in oklab, var(--bad)   22%, #fff);
+  }
+}
+
+/* Starting points - copy one pair up into :root above. These are suggestions, not a
+   fixed set: any pair works if --accent is dark enough to read as text on white and
+   --now is a clearly different, brighter hue.
+
+     academic blue  --accent:#1B4F9C  --now:#E8A317   general, institutional
+     ocean          --accent:#0C4A6E  --now:#FB923C   physics, geography, engineering
+     forest         --accent:#14532D  --now:#EAB308   biology, ecology, agriculture
+     moss           --accent:#3F6212  --now:#C026D3   environment, botany
+     teal           --accent:#115E59  --now:#F43F5E   chemistry, medicine, data
+     indigo         --accent:#4C1D95  --now:#F59E0B   mathematics, theory
+     aubergine      --accent:#581C87  --now:#14B8A6   literature, philosophy, design
+     plum           --accent:#831843  --now:#0EA5E9   arts, music, cultural studies
+     crimson        --accent:#7F1D1D  --now:#0D9488   history, politics, classics
+     rust           --accent:#9A3412  --now:#0284C7   archaeology, geology
+     slate          --accent:#334155  --now:#F97316   law, business, training
+     charcoal       --accent:#1F2937  --now:#F59E0B   corporate, high contrast
+*/
+/* ===== 2. THEME TOKENS - EDIT (end) =========================== */
+
+
+/* ============================================================== */
+/* ===== ENGINE CSS - DO NOT EDIT (start) ======================= */
+/* ============================================================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-body);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% 8%, var(--page-a) 0%, transparent 45%),
+                   radial-gradient(circle at 88% 92%, var(--page-b) 0%, transparent 42%);
+}
+#stage,#stage *{
+  -webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+body.selectable #stage,body.selectable #stage *{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;touch-action:none}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center}
+
+.slide{
+  position:absolute;inset:0;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:0 24px 60px -28px rgba(11,37,69,.35);
+  padding:26px 40px 20px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateY(10px) scale(.995);
+  transition:opacity .32s ease,transform .32s ease,visibility .32s;
+  overflow:hidden;
+}
+.slide.live{opacity:1;visibility:visible;transform:none}
+.slide::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--accent) 0 26%,var(--now) 26% 34%,var(--accent) 34% 100%);
+  border-radius:var(--radius) var(--radius) 0 0;opacity:.95}
+
+/* chrome */
+#draw{position:fixed;inset:0;z-index:60;pointer-events:none}
+#bar{position:fixed;right:18px;bottom:16px;z-index:70;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);
+  border-radius:999px;padding:7px 10px;box-shadow:0 8px 24px -12px rgba(11,37,69,.3);
+  transition:opacity .3s ease}
+body.idle #bar{opacity:0}
+#bar:hover{opacity:1}
+#bar button{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;
+  width:32px;height:32px;display:grid;place-items:center;cursor:pointer;font-size:14px;
+  font-family:var(--font-body);transition:.15s}
+#bar button:hover{background:var(--accent-wash);border-color:var(--accent-2)}
+#bar button:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+#bar button.wide{width:auto;padding:0 12px;font-size:12px;font-weight:600}
+#bar button.on{background:var(--now-wash);border-color:var(--now-edge);color:var(--now-deep)}
+#bar .pg{font-family:var(--font-mono);font-size:12px;color:var(--muted);padding:0 6px;
+  min-width:74px;text-align:center}
+#pens{display:flex;gap:5px;padding-right:4px;border-right:1px solid var(--line);margin-right:2px}
+#pens b{width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid #fff;
+  box-shadow:0 0 0 1px var(--line);transition:.15s}
+#pens b.sel{box-shadow:0 0 0 2px var(--ink);transform:scale(1.12)}
+#top{position:fixed;left:0;top:0;height:3px;z-index:70;
+  background:linear-gradient(90deg,var(--accent),var(--now));width:0;transition:width .3s ease}
+#blank{position:fixed;inset:0;z-index:75;background:#000;display:none}
+body.blanked #blank{display:block}
+
+#help{position:fixed;inset:0;z-index:80;display:none;place-items:center;
+  background:rgba(11,37,69,.42);backdrop-filter:blur(3px)}
+#help.open{display:grid}
+#help .box{background:var(--surface);border-radius:20px;padding:28px 32px;width:560px;
+  box-shadow:0 30px 70px -20px rgba(11,37,69,.5)}
+#help h3{font-family:var(--font-display);margin:0 0 16px;font-size:20px;color:var(--ink)}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;font-size:14px;
+  color:var(--ink-3);align-items:center}
+#help dt{font-family:var(--font-mono);font-size:11.5px;background:var(--accent-wash);
+  border:1px solid var(--accent-edge);border-radius:6px;padding:3px 8px;color:var(--accent);text-align:center}
+#help .cl2{margin-top:20px;font-size:12.5px;color:var(--muted)}
+
+/* error card - shown when deck content throws */
+#oops{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(11,37,69,.5)}
+#oops.open{display:grid}
+#oops .box{background:var(--surface);border-left:5px solid var(--bad);border-radius:16px;
+  padding:24px 28px;max-width:640px;font-size:14px;color:var(--ink-3);line-height:1.55;
+  box-shadow:0 30px 70px -20px rgba(11,37,69,.5)}
+#oops h3{font-family:var(--font-display);margin:0 0 10px;font-size:18px;color:var(--bad-deep)}
+#oops code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-3);
+  border:1px solid var(--line);border-radius:6px;padding:2px 6px;display:inline-block;
+  margin-top:8px;color:var(--ink);word-break:break-word}
+
+/* self-check panel */
+#checkpanel{position:fixed;right:14px;top:14px;bottom:64px;width:430px;z-index:85;display:none;
+  flex-direction:column;background:rgba(255,255,255,.97);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 20px 50px -20px rgba(11,37,69,.45);overflow:hidden;
+  -webkit-user-select:text;user-select:text}
+#checkpanel.open{display:flex}
+#checkpanel h4{font-family:var(--font-display);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  margin:0;padding:12px 14px;border-bottom:1px solid var(--line-2);color:var(--accent);
+  display:flex;align-items:center;gap:8px}
+#checkpanel h4 .x{margin-left:auto;cursor:pointer;color:var(--muted-2);font-size:14px}
+#checkpanel .rows{flex:1;min-height:0;overflow:auto;padding:6px}
+#checkpanel .r{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:7px 9px;
+  border-radius:8px;cursor:pointer;color:var(--ink-3);border-left:3px solid var(--bad)}
+#checkpanel .r.warn{border-left-color:var(--now)}
+#checkpanel .r:hover{background:var(--accent-wash)}
+#checkpanel .r b{color:var(--bad-deep);font-weight:600}
+#checkpanel .r.warn b{color:var(--now-deep)}
+#checkpanel .ok{padding:18px 14px;font-size:13px;color:var(--ok-deep);font-family:var(--font-body)}
+.check-hit{outline:2px dashed var(--bad)!important;outline-offset:2px!important}
+
+/* measurement mode - used by ?check=1 */
+body.deck-checking #stage{transform:none!important}
+body.deck-checking .slide{opacity:1!important;visibility:visible!important;transform:none!important}
+body.deck-checking *,body.deck-checking *::before,body.deck-checking *::after{
+  transition:none!important;animation:none!important}
+body.deck-checking .frag{opacity:1!important;transform:none!important}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* print - one landscape page per slide, every step revealed */
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  #bar,#help,#draw,#top,#checkpanel,#oops,#blank,#printhint{display:none!important}
+  #wrap{position:static;display:block}
+  #stage{transform:none!important;width:1280px;height:auto}
+  .slide{position:relative;inset:auto;width:1280px;height:720px;
+    opacity:1!important;visibility:visible!important;transform:none!important;
+    border:0;border-radius:0;box-shadow:none;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .frag{opacity:1!important;transform:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#printhint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:88;
+  background:var(--ink);color:#fff;font-family:var(--font-mono);font-size:12px;
+  padding:9px 16px;border-radius:999px;display:none}
+#printhint.open{display:block}
+/* ===== ENGINE CSS - DO NOT EDIT (end) ========================= */
+
+
+/* ============================================================== */
+/* ===== COMPONENT CSS - DO NOT EDIT (start) ==================== */
+/* ============================================================== */
+
+/* --- slide shells --- */
+.shead{display:flex;align-items:center;gap:14px;padding-bottom:12px;
+  border-bottom:1px solid var(--line-2);flex:0 0 auto}
+.mark{display:flex;align-items:flex-end;gap:3px;height:20px}
+.mark i{display:block;width:5px;border-radius:2px;background:var(--accent)}
+.mark i:nth-child(1){height:9px;opacity:.45}
+.mark i:nth-child(2){height:14px;opacity:.7}
+.mark i:nth-child(3){height:20px;background:var(--now)}
+.brand{font-family:var(--font-display);font-weight:700;letter-spacing:.14em;font-size:12.5px;color:var(--accent)}
+.course{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--line)}
+.grow{flex:1}
+.labtag{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-wash);border:1px solid var(--accent-edge);
+  padding:5px 11px;border-radius:999px}
+.sfoot{display:flex;align-items:center;gap:10px;padding-top:9px;margin-top:auto;
+  border-top:1px solid var(--line-2);font-size:11.5px;color:var(--muted-2);flex:0 0 auto}
+.sfoot .pgnum{margin-left:auto;font-family:var(--font-mono);letter-spacing:.06em}
+
+.trow{display:flex;align-items:center;gap:14px;margin:16px 0 12px;flex:0 0 auto}
+.tnum{font-family:var(--font-display);font-weight:700;font-size:14px;color:#fff;background:var(--ink);
+  padding:6px 12px;border-radius:9px;letter-spacing:.02em;flex:0 0 auto}
+.trow h2{font-family:var(--font-display);font-weight:600;font-size:27px;margin:0;letter-spacing:-.015em}
+.trow h2 em{font-style:normal;color:var(--accent)}
+.tvtag{font-family:var(--font-display);font-weight:600;font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--accent);background:var(--accent-wash);
+  border:1px solid var(--accent-edge);padding:5px 10px;border-radius:999px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto}
+.tvtag i{font-style:normal;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;
+  color:var(--muted-2);text-transform:uppercase}
+.rail{display:flex;gap:6px;margin-left:auto;flex:0 0 auto}
+.rail span{font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);
+  padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rail span b{font-family:var(--font-mono);font-weight:600;font-size:10.5px;color:var(--muted-2)}
+.rail span.on{background:var(--now-wash);border-color:var(--now-edge);color:var(--now-deep);
+  box-shadow:0 0 0 3px rgba(232,163,23,.13)}
+.rail span.on b{color:var(--now)}
+
+/* --- layout --- */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;min-height:0}
+.cols2.wide-r{grid-template-columns:440px 1fr}
+.cols2.wide-l{grid-template-columns:1fr 440px}
+.cols2>*{min-width:0}
+.split{display:grid;grid-template-columns:462px 1fr;gap:18px;flex:1;min-height:0}
+.split>*{min-width:0}
+/* put this on a bare column when it holds an .expect or anything with margin-top:auto */
+.stack{display:flex;flex-direction:column;min-height:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-2);
+  padding:14px 16px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel.tint{background:var(--accent-wash);border-color:var(--accent-edge)}
+.panel.plain{border:0;padding:0;background:none}
+.panel h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 10px;flex:0 0 auto}
+.panel h4{font-family:var(--font-display);font-weight:600;font-size:11px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted-2);margin:0 0 8px;flex:0 0 auto}
+/* a growing list that clips and follows itself instead of growing a scrollbar */
+.scrollwrap{flex:1;min-height:0;overflow:hidden;position:relative}
+
+/* --- text --- */
+.lead{font-size:16.5px;line-height:1.55;color:var(--ink-2);margin:0 0 14px;max-width:62ch}
+.lead b{color:var(--ink);font-weight:600;
+  background:linear-gradient(transparent 62%,var(--now-wash) 62%)}
+.bul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.bul li{display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--ink-3)}
+.bul li .k{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--accent-wash);
+  color:var(--accent);font-family:var(--font-mono);font-size:11px;font-weight:600;
+  display:grid;place-items:center;margin-top:1px}
+code,.icode{font-family:var(--font-mono);font-size:13.5px;background:var(--surface-3);
+  border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--accent)}
+.big-quote{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.3;
+  letter-spacing:-.02em;color:var(--ink)}
+.big-quote em{font-style:normal;color:var(--accent)}
+.notebar{margin-top:11px;flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:11px;padding:9px 14px;font-size:14px;
+  color:var(--ink-3);display:flex;gap:10px;align-items:baseline;min-height:44px}
+.notebar>b{font-family:var(--font-mono);font-size:11px;color:var(--accent);
+  background:var(--accent-wash);padding:2px 7px;border-radius:6px;flex:0 0 auto}
+.notebar span b{color:var(--ink);font-weight:600}
+.notebar.alt{font-size:12.5px;line-height:1.45;min-height:0;background:var(--now-wash);
+  border-color:var(--now-edge);border-left-color:var(--now);align-items:flex-start}
+.notebar.alt>b{color:var(--now-deep);background:rgba(255,255,255,.6);margin-top:1px}
+.expect{margin-top:auto;border:1px dashed var(--now-edge);background:var(--now-wash);
+  border-radius:var(--radius-3);padding:11px 14px;flex:0 0 auto}
+.expect .lbl{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--now-deep);font-weight:600}
+.expect .val{font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--now-deep);
+  margin-top:3px;letter-spacing:.03em}
+.base{margin-top:12px;border-radius:var(--radius-3);border:1px solid var(--line);
+  background:var(--surface-2);padding:10px 13px;display:flex;gap:10px;align-items:center;flex:0 0 auto}
+.base .bl{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);
+  font-weight:600;flex:0 0 auto}
+.base .bv{font-family:var(--font-mono);font-size:13px;color:var(--now-deep);font-weight:500}
+.mistakes{display:flex;flex-direction:column;gap:9px}
+.mistake{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:var(--radius-3);padding:11px 14px;background:var(--surface)}
+.mistake .x{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--bad-wash);
+  color:var(--bad);display:grid;place-items:center;font-size:13px;font-weight:700}
+.mistake .mt{font-size:14px;color:var(--ink-3);line-height:1.45}
+
+/* --- data --- */
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th{font-family:var(--font-display);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted-2);text-align:left;padding:0 10px 8px;font-weight:600;border-bottom:1px solid var(--line)}
+table.tbl td{padding:8px 10px;border-bottom:1px solid var(--line-2);color:var(--ink-3);vertical-align:top}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl td.m,table.tbl td .m{font-family:var(--font-mono);font-size:12.5px;color:var(--accent)}
+table.tbl td.t{font-weight:600;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.card{border:1px solid var(--line);border-radius:15px;padding:14px;background:var(--surface);
+  display:flex;flex-direction:column;gap:7px}
+.card .cn{font-family:var(--font-mono);font-size:11px;font-weight:600;color:#fff;background:var(--accent);
+  border-radius:6px;padding:2px 7px;align-self:flex-start}
+.card .ct{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--ink);line-height:1.25}
+.card .cd{font-size:12.5px;color:var(--muted);line-height:1.45}
+.card.hot .cn{background:var(--now);color:var(--now-ink)}
+.codeblock{font-family:var(--font-mono);font-size:13.5px;line-height:1.75;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;white-space:pre;
+  color:var(--ink-2);overflow:auto}
+.kw{color:var(--syn-kw);font-weight:600}
+.fn{color:var(--syn-fn)}
+.nu{color:var(--syn-num)}
+.cm{color:var(--syn-cm);font-style:italic}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.chips .c{font-family:var(--font-mono);font-size:11.4px;font-weight:500;border:1px solid var(--line);
+  border-radius:999px;padding:5px 10px;color:var(--muted);background:var(--surface);
+  display:flex;align-items:center;gap:7px}
+.chips .c i{width:17px;height:17px;border-radius:50%;background:var(--faint);color:#fff;
+  font-style:normal;font-size:10px;display:grid;place-items:center;font-weight:600}
+.chips .c.lit{border-color:var(--now-edge);background:var(--now-wash);color:var(--now-deep)}
+.chips .c.lit i{background:var(--now)}
+.outline{margin-top:10px;border-radius:12px;background:var(--ink);color:#DCE8F7;padding:10px 14px;flex:0 0 auto}
+.outline .l{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7E95B5;font-weight:600}
+.outline .v{font-family:var(--font-mono);font-size:14.5px;color:#FFD98A;margin-top:3px;
+  word-break:break-word;line-height:1.5}
+ol.calc{list-style:none;counter-reset:c;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol.calc li{counter-increment:c;font-family:var(--font-mono);font-size:13px;line-height:1.4;
+  color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line-2);
+  border-left:3px solid var(--line);border-radius:9px;padding:7px 11px 7px 10px;
+  display:flex;gap:9px;align-items:flex-start}
+ol.calc li::before{content:counter(c);font-size:10.5px;color:var(--faint);flex:0 0 15px;padding-top:1px}
+ol.calc li.now{background:var(--now-wash);border-color:var(--now-edge);border-left-color:var(--now);
+  color:var(--now-deep);font-weight:500}
+
+/* --- stepped-simulation panes --- */
+.code{font-family:var(--font-mono);font-size:12.4px;line-height:1.74;flex:0 0 auto}
+.cl{display:flex;gap:11px;padding:1px 8px;border-radius:7px;border-left:3px solid transparent;
+  transition:all .18s ease;white-space:pre}
+.cl .ln{color:var(--faint);font-size:11px;width:14px;text-align:right;flex:0 0 auto;padding-top:2px}
+.cl .tx{color:var(--ink-2)}
+.cl.on{background:var(--now-wash);border-left-color:var(--now);box-shadow:0 0 0 1px var(--now-edge) inset}
+.cl.on .tx{color:var(--now-ink);font-weight:500}
+.simbot{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:98px;margin-top:11px;flex:0 0 auto}
+.simbot.one{grid-template-columns:1fr}
+.frames,.outchips{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow:hidden}
+.fr{font-family:var(--font-mono);font-size:11.5px;padding:4px 9px;border-radius:7px;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--muted)}
+.fr.top{background:var(--accent-wash);border-color:var(--accent-2);color:var(--accent);
+  font-weight:600;box-shadow:0 0 0 3px rgba(58,121,214,.12)}
+.fr.empty,.oc.empty{background:var(--surface);border-style:dashed;color:var(--faint)}
+.oc{font-family:var(--font-mono);font-size:12px;font-weight:600;padding:4px 10px;border-radius:7px;
+  background:var(--ok-wash);border:1px solid var(--ok-edge);color:var(--ok-deep)}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.vr{font-family:var(--font-mono);font-size:11.5px;padding:4px 9px;border-radius:7px;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--ink-2)}
+.vr b{color:var(--muted-2);font-weight:500}
+.simprog{height:3px;background:var(--line-2);border-radius:3px;overflow:hidden;margin-top:8px;flex:0 0 auto}
+.simprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--now));
+  transition:width .2s ease}
+.stagebox{flex:1;min-height:0;display:grid;place-items:center}
+.stagebox svg{width:100%;height:100%;max-height:100%}
+
+/* --- generic state classes: work on div, td, span and SVG <g> alike --- */
+:is(.cell,.node,.item,.step,[data-mk]){transition:all .22s ease}
+:is(.cell,.node,.item,.step,td,[data-mk]).is-done{background:var(--ok-wash);border-color:var(--ok);color:var(--ok-deep)}
+:is(.cell,.node,.item,.step,td,[data-mk]).is-queued{background:var(--accent-wash);border-color:var(--accent-2);color:var(--accent)}
+:is(.cell,.node,.item,.step,td,[data-mk]).is-skip{background:var(--surface-2);border-style:dashed;color:var(--faint)}
+:is(.cell,.node,.item,.step,td,[data-mk]).is-bad{background:var(--bad-wash);border-color:var(--bad);color:var(--bad-deep)}
+:is(.cell,.node,.item,.step,td,[data-mk]).is-active{background:var(--now);border-color:var(--now);
+  color:var(--now-ink);box-shadow:0 0 0 3px rgba(232,163,23,.28)}
+/* SVG variants - fill/stroke instead of background/border */
+g.is-done>:is(circle,rect,ellipse,path){fill:var(--ok-wash);stroke:var(--ok)}
+g.is-queued>:is(circle,rect,ellipse,path){fill:var(--accent-wash);stroke:var(--accent-2)}
+g.is-skip>:is(circle,rect,ellipse,path){fill:var(--surface-2);stroke:var(--line-3)}
+g.is-bad>:is(circle,rect,ellipse,path){fill:var(--bad-wash);stroke:var(--bad)}
+g.is-active>:is(circle,rect,ellipse,path){fill:var(--now);stroke:var(--now-deep);stroke-width:3;
+  filter:drop-shadow(0 0 10px rgba(232,163,23,.6))}
+g.is-active>text{fill:var(--now-ink)}
+g.is-done>text{fill:var(--ok-deep)}
+
+/* --- generic renderer scaffolds --- */
+.row{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.col .lbl{font-family:var(--font-mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.cell{min-width:56px;height:56px;padding:0 12px;display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:17px;font-weight:600;background:var(--surface);
+  border:2px solid var(--line-3);border-radius:12px;color:var(--ink)}
+.chain{display:flex;gap:0;align-items:center;justify-content:center;flex-wrap:wrap}
+.chain .node{min-width:62px;height:52px;display:grid;place-items:center;font-family:var(--font-mono);
+  font-size:16px;font-weight:600;background:var(--surface);border:2px solid var(--line-3);
+  border-radius:10px;color:var(--ink)}
+.chain .arrow{width:28px;height:2px;background:var(--line-3);position:relative}
+.chain .arrow::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;
+  border-left-color:var(--line-3)}
+.track{display:flex;align-items:stretch;gap:0;width:100%}
+.track .step{flex:1;border:1px solid var(--line);border-left-width:3px;border-left-color:var(--line-3);
+  border-radius:10px;padding:10px 12px;margin-right:8px;background:var(--surface);font-size:13px;
+  color:var(--ink-3);display:flex;flex-direction:column;gap:4px}
+.track .step:last-child{margin-right:0}
+.track .step b{font-family:var(--font-display);font-size:12px;color:var(--ink)}
+
+/* --- reveal --- */
+.frag{opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease}
+.frag.show{opacity:1;transform:none}
+.bul li.frag{transform:translateX(-8px)}
+.bul li.frag.show{transform:none}
+
+/* --- title slide --- */
+.title{justify-content:center;padding:0}
+.title .tbg{position:absolute;inset:0;overflow:hidden;border-radius:var(--radius)}
+.title .tbg svg{position:absolute;right:-40px;bottom:-70px;width:660px;opacity:.9}
+.tinner{position:relative;z-index:2;padding:0 66px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.eyebrow .u{font-family:var(--font-display);font-weight:700;letter-spacing:.2em;font-size:14px;color:var(--accent)}
+.eyebrow .d{height:1px;flex:1;max-width:170px;background:linear-gradient(90deg,var(--now),transparent)}
+.t-kick{font-family:var(--font-mono);font-size:13px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.t-main{font-family:var(--font-display);font-weight:700;font-size:76px;line-height:.98;
+  letter-spacing:-.035em;margin:14px 0 0;color:var(--ink)}
+.t-main span{color:var(--accent)}
+.t-rule{width:96px;height:5px;border-radius:3px;background:var(--now);margin:26px 0 22px}
+.t-lab{font-family:var(--font-display);font-weight:600;font-size:23px;color:var(--accent);letter-spacing:-.01em}
+.t-by{margin-top:22px;font-size:15.5px;color:var(--ink-2);line-height:1.65}
+.t-by b{font-weight:600;color:var(--ink)}
+.t-by .role{color:var(--muted);font-size:14px}
+.keys{position:absolute;left:66px;bottom:34px;display:flex;gap:9px;z-index:2;flex-wrap:wrap}
+.keys span{font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;display:flex;gap:7px;align-items:center}
+.keys kbd{font-family:var(--font-mono);font-size:10.5px;background:var(--accent-wash);
+  border:1px solid var(--accent-edge);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--accent)}
+/* ===== COMPONENT CSS - DO NOT EDIT (end) ====================== */
+
+
+/* ============================================================== */
+/* ===== 3. EXTRA CSS - ADD YOUR OWN RULES HERE (start) ========= */
+/* ============================================================== */
+
+/* ===== 3. EXTRA CSS - ADD YOUR OWN RULES HERE (end) =========== */
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="wrap"><div id="stage"></div></div>
+<canvas id="draw"></canvas>
+<div id="blank"></div>
+<div id="printhint" class="nodraw">Ctrl+P &middot; Landscape &middot; Margins: None &middot; Background graphics: ON</div>
+
+<div id="bar" class="nodraw">
+  <div id="pens"></div>
+  <button id="bprev" title="Previous step (left arrow)">&#8592;</button>
+  <span class="pg" id="pg">1 / 1</span>
+  <button id="bnext" title="Next step (right arrow)">&#8594;</button>
+  <button id="bplay" class="wide" title="Auto-play (P)">Play</button>
+  <button id="bhelp" title="Shortcuts (H)">?</button>
+</div>
+
+<div id="help" class="nodraw"><div class="box">
+  <h3>Controls</h3>
+  <dl>
+    <dt>&#8594; / Space</dt><dd>Next step</dd>
+    <dt>&#8592;</dt><dd>Previous step</dd>
+    <dt>&#8595; / &#8593;</dt><dd>Next / previous slide</dd>
+    <dt>Home / End</dt><dd>First / last slide</dd>
+    <dt>P</dt><dd>Auto-play</dd>
+    <dt>Drag</dt><dd>Draw a glowing annotation &mdash; it fades after 3 seconds</dd>
+    <dt>1 &ndash; 4</dt><dd>Pen colour</dd>
+    <dt>E</dt><dd>Erase annotations now</dd>
+    <dt>B</dt><dd>Blank the screen</dd>
+    <dt>D</dt><dd>Allow text selection (to copy code)</dd>
+    <dt>F</dt><dd>Fullscreen</dd>
+  </dl>
+  <div class="cl2">Press H or Esc to close. Add <b>?check=1</b> to the URL to find slides whose content is clipped.</div>
+</div></div>
+
+<div id="oops" class="nodraw"><div class="box">
+  <h3>This slide could not be built</h3>
+  <div id="oopsmsg"></div>
+  <div class="cl2" style="margin-top:12px;font-size:12.5px;color:var(--muted)">
+    The rest of the deck is fine &mdash; press Esc and use the arrow keys to continue.
+  </div>
+</div></div>
+
+<div id="checkpanel" class="nodraw">
+  <h4>Deck check <span id="checkcount"></span><span class="x" id="checkclose">&times;</span></h4>
+  <div class="rows" id="checkrows"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================== */
+/* ===== ENGINE JS 1/2 - THE KIT - DO NOT EDIT (start) ========== */
+/* ============================================================== */
+
+/* --- escaping. Rule: config fields ending in "Html" are inserted raw,
+       everything else goes through esc(). Use attr() inside attributes. --- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function attr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+/* --- syntax highlighting for code panes --- */
+function hl(line,o){
+  o=o||{};
+  var m=line.match(/(\/\/|#)/), i=m?line.indexOf(m[0]):-1;
+  var code=i>=0?line.slice(0,i):line, cm=i>=0?line.slice(i):'';
+  var kws=o.keywords||['if','else','for','while','return','null','none','true','false',
+                       'class','int','void','def','function','var','let','const','and','or','not','new','print'];
+  code=esc(code);
+  if(kws.length)code=code.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'),'<span class="kw">$1</span>');
+  code=code.replace(/\b([A-Za-z_][A-Za-z0-9_]*)(\s*\()/g,function(all,name,tail){
+    return /class="kw"/.test(name)?all:'<span class="fn">'+name+'</span>'+tail;});
+  code=code.replace(/\b(\d+)\b/g,'<span class="nu">$1</span>');
+  return code+(cm?'<span class="cm">'+esc(cm)+'</span>':'');
+}
+function codeBlock(lines,o){
+  return lines.map(function(l,i){
+    return '<div class="cl" data-l="'+i+'"><span class="ln">'+(l.trim()===''?'':(i+1))+
+           '</span><span class="tx">'+hl(l,o)+'</span></div>';
+  }).join('');
+}
+
+/* --- markup builders. They exist so a slide can never forget .frag or esc(). --- */
+var UI={
+  frag:function(on){return on===false?'':' frag';},
+  bullets:function(items,o){
+    o=o||{};
+    return '<ul class="bul">'+items.map(function(b,i){
+      return '<li class="'+(o.frag===false?'':'frag')+'"><span class="k">'+(i+1)+
+             '</span><span>'+b+'</span></li>';
+    }).join('')+'</ul>';
+  },
+  table:function(headers,rows,o){
+    o=o||{};
+    return '<table class="tbl"><thead><tr>'+headers.map(function(h){
+      return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+
+      rows.map(function(r){
+        return '<tr class="'+(o.frag===false?'':'frag')+'">'+r.map(function(c,k){
+          return '<td class="'+(k===0?'t':'m')+'">'+esc(c)+'</td>';}).join('')+'</tr>';
+      }).join('')+'</tbody></table>';
+  },
+  cards:function(items,o){
+    o=o||{};
+    return '<div class="cards'+(o.cols?' c'+o.cols:'')+'">'+items.map(function(c,i){
+      return '<div class="card'+(o.frag===false?'':' frag')+(o.hotFrom!==undefined&&i>=o.hotFrom?' hot':'')+
+        '"><span class="cn">'+esc(c[0])+'</span><span class="ct">'+esc(c[1])+
+        '</span><span class="cd">'+esc(c[2])+'</span></div>';
+    }).join('')+'</div>';
+  },
+  mistakes:function(items,o){
+    o=o||{};
+    return '<div class="mistakes">'+items.map(function(m,i){
+      return '<div class="mistake'+(o.frag===false?'':' frag')+'"><span class="x">'+
+        (o.numbered===false?'&times;':(i+1))+'</span><span class="mt">'+m+'</span></div>';
+    }).join('')+'</div>';
+  },
+  chips:function(items,o){
+    o=o||{}; var lit=o.lit===undefined?-1:o.lit;
+    return '<div class="chips">'+items.map(function(c,i){
+      return '<span class="c'+(lit<0||i<=lit?' lit':'')+'"><i>'+(i+1)+'</i>'+esc(c)+'</span>';
+    }).join('')+'</div>';
+  },
+  note:function(label,html,o){
+    o=o||{};
+    return '<div class="notebar'+(o.kind==='alt'?' alt':'')+(o.frag?' frag':'')+
+      '"><b>'+esc(label)+'</b><span>'+html+'</span></div>';
+  },
+  codeblock:function(text,o){
+    o=o||{};
+    return '<div class="codeblock'+(o.frag?' frag':'')+'">'+
+      text.split('\n').map(function(l){return hl(l,o);}).join('\n')+'</div>';
+  },
+  expect:function(label,value){
+    return '<div class="expect frag"><div class="lbl">'+esc(label)+
+      '</div><div class="val">'+esc(value)+'</div></div>';
+  },
+  /* paint every [data-mk] element from a marks map. This is why most decks
+     need no painting code of their own. */
+  applyMarks:function(root,marks,focus){
+    var st=['is-active','is-done','is-queued','is-skip','is-bad'];
+    root.querySelectorAll('[data-mk]').forEach(function(el){
+      st.forEach(function(c){el.classList.remove(c);});
+      var id=el.getAttribute('data-mk'), s=marks?marks[id]:null;
+      if(s)el.classList.add('is-'+s);
+      if(focus&&id===focus){st.forEach(function(c){el.classList.remove(c);});el.classList.add('is-active');}
+    });
+  },
+  /* fill every [data-badge-for] element from a badges map (HTML or SVG) */
+  applyBadges:function(root,badges){
+    badges=badges||{};
+    root.querySelectorAll('[data-badge-for]').forEach(function(el){
+      var v=badges[el.getAttribute('data-badge-for')];
+      var txt=el.querySelector('text'), rect=el.querySelector('rect');
+      var has=(v!==undefined&&v!==null&&v!=='');
+      el.style.opacity=has?'1':'0';
+      if(txt){
+        txt.textContent=has?v:'';
+        if(rect&&has){var w=Math.max(40,String(v).length*9+20);
+          rect.setAttribute('width',w);rect.setAttribute('x',-w/2);}
+      }else{
+        el.textContent=has?v:'';
+      }
+    });
+  }
+};
+
+/* --- slide shells --- */
+function head(M){
+  M=M||{};
+  return '<div class="shead">'+
+    '<span class="mark"><i></i><i></i><i></i></span>'+
+    (M.org?'<span class="brand">'+esc(M.org)+'</span><span class="dot"></span>':'')+
+    (M.course?'<span class="course">'+esc(M.course)+'</span>':'')+
+    '<span class="grow"></span>'+
+    (M.session?'<span class="labtag">'+esc(M.session)+'</span>':'')+'</div>';
+}
+function foot(M){
+  M=M||{};
+  var by=[M.presenter,M.presenterTitle,M.dept].filter(Boolean).join(' · ');
+  return '<div class="sfoot"><span>'+esc(by)+'</span><span class="pgnum"></span></div>';
+}
+function trow(cfg,phase,phases){
+  cfg=cfg||{};
+  var out='<div class="trow">'+
+    (cfg.num?'<span class="tnum">'+esc(cfg.num)+'</span>':'')+
+    '<h2>'+(cfg.titleHtml||esc(cfg.title||''))+'</h2>'+
+    (cfg.tag?'<span class="tvtag"><i>'+esc(cfg.tagLabel||'')+'</i>'+esc(cfg.tag)+'</span>':'');
+  if(phases&&phases.length){
+    out+='<span class="rail">'+phases.map(function(n,i){
+      return '<span'+(i===phase?' class="on"':'')+'><b>'+(i+1)+'</b>'+esc(n)+'</span>';
+    }).join('')+'</span>';
+  }
+  return out+'</div>';
+}
+
+/* --- init helpers. Contract: apply(i) must be a PURE function of i. --- */
+function staticInit(){return {max:0,apply:function(){}};}
+function fragInit(el){
+  var f=[].slice.call(el.querySelectorAll('.frag'));
+  return {max:f.length,apply:function(i){
+    f.forEach(function(x,k){x.classList.toggle('show',k<i);});
+  }};
+}
+
+/* --- Tracer: record a run as a filmstrip of steps --- */
+function Tracer(opts){
+  opts=opts||{};
+  var T={steps:[],frames:[],out:[],vars:{},marks:{},badges:{},_data:opts.data||null};
+  T.push  =function(label,id){T.frames.push({l:label,id:id||null});return T;};
+  T.pop   =function(){T.frames.pop();return T;};
+  T.emit  =function(v){T.out.push(v);return T;};
+  T.set   =function(k,v){T.vars[k]=v;return T;};
+  T.unset =function(k){delete T.vars[k];return T;};
+  T.mark  =function(id,state){T.marks[id]=state||'done';return T;};
+  T.unmark=function(id){delete T.marks[id];return T;};
+  T.clear =function(){T.marks={};return T;};
+  T.badge =function(id,text){T.badges[id]=text;return T;};
+  /* step({line, focus, note, paper}) records one frame.
+     line  - index into the code pane, or -1 for none
+     focus - data-mk id to render as "happening right now"
+     note  - the sentence in the narration bar. The most important field.
+     paper - optional; picked up by the "by hand" digest slide */
+  T.step=function(o){
+    o=o||{};
+    T.steps.push({
+      line:(o.line===undefined?-1:o.line),
+      focus:(o.focus===undefined?null:o.focus),
+      note:o.note||'',
+      paper:o.paper||null,
+      frames:T.frames.map(function(f){return {l:f.l,id:f.id};}),
+      out:T.out.slice(),
+      vars:Object.assign({},T.vars),
+      marks:Object.assign({},T.marks),
+      badges:Object.assign({},T.badges),
+      data:T._data?T._data():null
+    });
+    return T;
+  };
+  return T;
+}
+
+/* --- stepSlide: turns a filmstrip into a slide spec. Domain-neutral. --- */
+function stepSlide(cfg){
+  var steps=cfg.steps||[], panes=cfg.panes||{};
+  var showStack=panes.stack!==false, showOut=panes.out!==false,
+      showVars=!!panes.vars, showProg=panes.progress!==false;
+  var left = cfg.script
+    ? '<div class="panel"><h3>'+esc(cfg.scriptTitle||'The rule')+'</h3>'+
+      '<div class="code">'+codeBlock(cfg.script.lines,cfg.script)+'</div>'+
+      (cfg.footLabel?'<div class="base" style="margin-top:auto"><span class="bl">'+esc(cfg.footLabel)+
+        '</span><span class="bv">'+esc(cfg.footValue||'')+'</span></div>':'')+'</div>'
+    : '<div class="panel"><h3>'+esc(cfg.asideTitle||'Context')+'</h3>'+(cfg.asideHtml||'')+'</div>';
+
+  var bottom='';
+  var n=(showStack?1:0)+(showOut?1:0)+(showVars?1:0);
+  if(n){
+    bottom='<div class="simbot'+(n===1?' one':'')+'"'+(n>2?' style="grid-template-columns:repeat('+n+',1fr)"':'')+'>'+
+      (showStack?'<div class="panel"><h4>'+esc(cfg.stackLabel||'Nesting · newest on the right')+
+        '</h4><div class="frames"></div></div>':'')+
+      (showOut?'<div class="panel"><h4>'+esc(cfg.outLabel||'Output so far')+
+        '</h4><div class="outchips"></div></div>':'')+
+      (showVars?'<div class="panel"><h4>'+esc(cfg.varsLabel||'Variables')+
+        '</h4><div class="vars"></div></div>':'')+
+      '</div>';
+  }
+
+  var html=head(cfg.meta)+trow(cfg,cfg.phase,cfg.phases)+
+    '<div class="split"'+(cfg.splitCols?' style="grid-template-columns:'+attr(cfg.splitCols)+'"':'')+'>'+
+      left+
+      '<div class="panel"><h3>'+esc(cfg.stageTitle||'What is happening')+'</h3>'+
+      '<div class="stagebox">'+(cfg.stage&&cfg.stage.html||'')+'</div></div>'+
+    '</div>'+bottom+
+    '<div class="notebar"></div>'+
+    (showProg?'<div class="simprog"><i></i></div>':'')+
+    foot(cfg.meta);
+
+  return {html:html, title:cfg.title, init:function(el){
+    var lines=[].slice.call(el.querySelectorAll('.cl')),
+        box=el.querySelector('.stagebox'),
+        fr=el.querySelector('.frames'), oc=el.querySelector('.outchips'),
+        vs=el.querySelector('.vars'),
+        note=el.querySelector('.notebar'), bar=el.querySelector('.simprog i');
+    return {max:Math.max(0,steps.length-1), apply:function(i){
+      var s=steps[i]; if(!s)return;
+      lines.forEach(function(c){c.classList.toggle('on',Number(c.dataset.l)===s.line);});
+      UI.applyMarks(box,s.marks,s.focus);
+      UI.applyBadges(box,s.badges);
+      if(cfg.stage&&cfg.stage.paint)cfg.stage.paint(box,s,i);
+      if(fr)fr.innerHTML=s.frames.length
+        ? s.frames.map(function(f,k){
+            return '<span class="fr'+(k===s.frames.length-1?' top':'')+'">'+esc(f.l)+'</span>';}).join('')
+        : '<span class="fr empty">empty</span>';
+      if(oc)oc.innerHTML=s.out.length
+        ? s.out.map(function(o){return '<span class="oc">'+esc(o)+'</span>';}).join('')
+        : '<span class="oc empty">nothing yet</span>';
+      if(vs){
+        var ks=Object.keys(s.vars);
+        vs.innerHTML=ks.length
+          ? ks.map(function(k){return '<span class="vr"><b>'+esc(k)+'</b> '+esc(s.vars[k])+'</span>';}).join('')
+          : '<span class="vr empty">&mdash;</span>';
+      }
+      note.innerHTML='<b>'+(i+1)+'/'+steps.length+'</b><span>'+esc(s.note)+'</span>';
+      if(bar)bar.style.width=((i+1)/steps.length*100)+'%';
+    }};
+  }};
+}
+
+/* --- digestSlide: the "work it out by hand" companion to a stepSlide.
+       Uses only the steps that carry a `paper` line. --- */
+function digestSlide(cfg){
+  var steps=(cfg.steps||[]).filter(function(s){return s.paper;});
+  var html=head(cfg.meta)+trow(cfg,cfg.phase,cfg.phases)+
+    '<div class="cols2'+(cfg.wide?' '+cfg.wide:'')+'">'+
+      '<div class="panel"><h3>'+esc(cfg.stageTitle||'The picture')+'</h3>'+
+        '<div class="stagebox">'+(cfg.stage&&cfg.stage.html||'')+'</div>'+
+        (cfg.hint?UI.note('hint',esc(cfg.hint)):'')+'</div>'+
+      '<div class="panel"><h3>'+esc(cfg.paperTitle||'What you write down')+'</h3>'+
+        '<div class="scrollwrap" data-overflow="ok"><ol class="calc"></ol></div>'+
+        '<div class="outline"><div class="l">'+esc(cfg.outLabel||'Result so far')+
+        '</div><div class="v"></div></div></div>'+
+    '</div>'+foot(cfg.meta);
+  return {html:html, title:cfg.title, init:function(el){
+    var box=el.querySelector('.stagebox'), list=el.querySelector('.calc'),
+        wrap=el.querySelector('.scrollwrap'), out=el.querySelector('.outline .v');
+    return {max:Math.max(0,steps.length-1), apply:function(i){
+      var s=steps[i]; if(!s)return;
+      UI.applyMarks(box,s.marks,s.focus);
+      UI.applyBadges(box,s.badges);
+      if(cfg.stage&&cfg.stage.paint)cfg.stage.paint(box,s,i);
+      list.innerHTML=steps.slice(0,i+1).map(function(m,k){
+        return '<li'+(k===i?' class="now"':'')+'>'+esc(m.paper)+'</li>';}).join('');
+      wrap.scrollTop=wrap.scrollHeight;
+      out.textContent=s.out.length?s.out.join('   '):'—';
+    }};
+  }};
+}
+/* ===== ENGINE JS 1/2 - THE KIT - DO NOT EDIT (end) ============ */
+
+
+/* ============================================================== */
+/* ===== 4. DECK CONTENT - EDIT ONLY BETWEEN THESE FENCES ======= */
+/* ===== (start) ================================================ */
+/* ============================================================== */
+
+var META = {
+  org:'YOUR INSTITUTION',
+  course:'Course name',
+  session:'SESSION 01',
+  presenter:'Your Name',
+  presenterTitle:'Your Title',
+  dept:'Department'
+};
+
+function deckSpecs(){
+
+  /* ---------- DEMO SLIDES - DELETE THESE THREE AND WRITE YOUR OWN (start) ---------- */
+
+  var titleSlide={
+    cls:'title', demo:true,
+    title:'DEMO - delete me',
+    html:
+      /* data-overflow="ok" exempts decorative art that is meant to bleed off the slide */
+      '<div class="tbg" data-overflow="ok"><svg viewBox="0 0 660 420" aria-hidden="true">'+
+        '<g opacity=".13" fill="none" stroke="var(--accent)" stroke-width="4">'+
+          '<path d="M330 70 L180 180 M330 70 L480 180 M180 180 L100 290 M180 180 L260 290 '+
+                  'M480 180 L400 290 M480 180 L560 290"/>'+
+          '<circle cx="330" cy="70" r="34" fill="var(--surface)"/>'+
+          '<circle cx="180" cy="180" r="34" fill="var(--surface)"/>'+
+          '<circle cx="480" cy="180" r="34" fill="var(--surface)"/>'+
+          '<circle cx="100" cy="290" r="34" fill="var(--surface)"/>'+
+          '<circle cx="260" cy="290" r="34" fill="var(--surface)"/>'+
+          '<circle cx="400" cy="290" r="34" fill="var(--surface)"/>'+
+          '<circle cx="560" cy="290" r="34" fill="var(--surface)"/>'+
+        '</g>'+
+        '<circle cx="330" cy="70" r="34" fill="var(--now-wash)" stroke="var(--now)" stroke-width="4" opacity=".95"/>'+
+      '</svg></div>'+
+      '<div class="tinner">'+
+        '<div class="eyebrow"><span class="mark"><i></i><i></i><i></i></span>'+
+          '<span class="u">'+esc(META.org)+'</span><span class="d"></span></div>'+
+        '<div class="t-kick">'+esc(META.course)+'</div>'+
+        '<h1 class="t-main">Interactive<br><span>Deck</span></h1>'+
+        '<div class="t-rule"></div>'+
+        '<div class="t-lab">Template &nbsp;&middot;&nbsp; delete these three demo slides</div>'+
+        '<div class="t-by">Prepared by <b>'+esc(META.presenter)+'</b><br>'+
+          '<span class="role">'+esc(META.presenterTitle)+' &middot; '+esc(META.dept)+'</span></div>'+
+      '</div>'+
+      '<div class="keys"><span><kbd>&#8594;</kbd> next step</span><span><kbd>&#8595;</kbd> next slide</span>'+
+        '<span><kbd>P</kbd> auto-play</span><span>drag to draw</span><span><kbd>H</kbd> shortcuts</span></div>',
+    init:staticInit
+  };
+
+  var conceptSlide={
+    demo:true,
+    title:'DEMO - delete me',
+    html:head(META)+trow({num:'01',title:'What this template gives you'},0)+
+      '<div class="cols2">'+
+        '<div class="stack">'+
+          '<p class="lead">Every slide is an object with <b>some HTML and a step function</b>. '+
+            'The engine handles the rest: scaling, keyboard, ink, autoplay, printing.</p>'+
+          UI.bullets([
+            'Slides scale to any screen from a fixed 1280&times;720 stage.',
+            'A step function lets one slide reveal or animate over many key presses.',
+            'Change <code>--accent</code> and the whole deck re-coordinates.',
+            'Drag anywhere to draw; the ink fades after three seconds.',
+            'Add <code>?check=1</code> to the URL to find clipped content.'
+          ])+
+          UI.expect('Try it','press the right arrow')+
+        '</div>'+
+        '<div class="panel tint"><h3>The whole contract</h3>'+
+          UI.codeblock(
+            '{\n'+
+            '  html: "<h2>My slide</h2>",\n'+
+            '  init: function (el) {\n'+
+            '    return {\n'+
+            '      max: 3,                  // 3 steps after step 0\n'+
+            '      apply: function (i) {    // must be pure in i\n'+
+            '        // paint state i\n'+
+            '      }\n'+
+            '    };\n'+
+            '  }\n'+
+            '}',{keywords:['function','return','var']})+
+          UI.note('rule','<b>apply(i)</b> must be a pure function of <code>i</code> &mdash; '+
+            'never "advance by one". Stepping backwards, printing and the self-check all depend on it.',
+            {kind:'alt'})+
+        '</div>'+
+      '</div>'+foot(META),
+    init:fragInit
+  };
+
+  /* A stepped simulation. Deliberately NOT a programming example: the same
+     machinery drives a chemical reaction, a historical chain of events, a
+     grammar rule, a market finding equilibrium or a body system. Anything
+     with ordered intermediate state can be walked one step at a time. */
+  function compoundSteps(){
+    var start=1000, rate=0.08, years=6;
+    var bal=start, cells=['—','—','—','—','—','—'];
+    function money(n){return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+    var T=Tracer({data:function(){return cells.slice();}});
+
+    T.set('balance','$'+money(bal));
+    T.step({line:0,note:'You put $1,000 into an account paying 8% a year. The interest is '+
+      'left in the account instead of being taken out.'});
+
+    for(var y=0;y<years;y++){
+      T.clear();
+      for(var d=0;d<y;d++)T.mark('c'+d,'done');
+      T.mark('c'+y,'active');
+      T.set('year',y+1);
+      T.step({line:1,focus:'c'+y,note:'Year '+(y+1)+' starts with $'+money(bal)+' in the account.'});
+
+      var earned=Math.round(bal*rate*100)/100;
+      T.step({line:2,focus:'c'+y,
+        note:'This year it earns 8% of $'+money(bal)+', which is $'+money(earned)+'.'});
+
+      var was=bal;
+      bal=Math.round((bal+earned)*100)/100;
+      cells[y]='$'+money(bal);
+      T.emit('+$'+money(earned));
+      T.set('balance','$'+money(bal));
+      T.step({line:3,focus:'c'+y,
+        note:'The interest stays in, so the balance becomes $'+money(bal)+
+             ' — and next year earns interest on that larger amount.',
+        paper:'year '+(y+1)+': '+money(was)+' + '+money(earned)+' = '+money(bal)});
+    }
+
+    T.clear();
+    for(var f=0;f<years;f++)T.mark('c'+f,'done');
+    T.unset('year');
+    T.step({line:4,note:'After 6 years, $1,000 has become $'+money(bal)+'. Simple interest would '+
+      'have paid only $480 — the extra $'+money(bal-start-480)+' is interest earning its own interest.'});
+    return T.steps;
+  }
+
+  var GROWTH_STEPS=compoundSteps();
+
+  function renderYears(n){
+    var out='<div class="row">';
+    for(var i=0;i<n;i++){
+      out+='<div class="col"><div class="cell" data-mk="c'+i+'">—</div>'+
+           '<span class="lbl">Year '+(i+1)+'</span></div>';
+    }
+    return out+'</div>';
+  }
+
+  var growthSlide=stepSlide({
+    meta:META, num:'02', title:'Compound interest, year by year',
+    tagLabel:'demo', tag:'DELETE ME',
+    steps:GROWTH_STEPS,
+    scriptTitle:'The rule',
+    script:{lines:[
+      'start with 1000',
+      'each year:',
+      '    interest = balance x 8%',
+      '    balance  = balance + interest',
+      'after 6 years, read the balance'
+    ],keywords:['each','year','after','with','start','read']},
+    footLabel:'Final balance', footValue:'$1,586.87',
+    stageTitle:'Balance at the end of each year',
+    stage:{
+      html:renderYears(6),
+      paint:function(box,s){
+        var cells=box.querySelectorAll('.cell');
+        if(s.data)s.data.forEach(function(v,k){if(cells[k])cells[k].textContent=v;});
+      }
+    },
+    panes:{stack:false,out:true,vars:true},
+    outLabel:'Interest earned', varsLabel:'Right now'
+  });
+  growthSlide.demo=true;
+
+  /* EVERY deck ends with a closing slide. Never drop this one - replace it.
+     It restates what they can now do and tells them what to do next. */
+  var endSlide={
+    demo:true,
+    title:'DEMO - delete me',
+    html:head(META)+
+      '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;'+
+        'align-items:flex-start;padding-left:14px">'+
+        '<div class="t-kick">'+esc(META.course)+' &middot; '+esc(META.session)+'</div>'+
+        '<h1 class="t-main" style="font-size:60px;margin-top:12px">Now work it<br>'+
+          '<span>out yourself.</span></h1>'+
+        '<div class="t-rule"></div>'+
+        '<p class="lead" style="font-size:18px;max-width:58ch">Take the same account and '+
+          'change the rate to 5%. Work out year three on paper before you check it. '+
+          'If your number matches, you understand the idea and not just the arithmetic.</p>'+
+        '<div style="margin-top:22px">'+
+          '<div class="chips" style="justify-content:flex-start">'+
+            '<span class="c lit"><i>1</i>start from what you have</span>'+
+            '<span class="c lit"><i>2</i>apply the rule once</span>'+
+            '<span class="c lit"><i>3</i>feed the answer back in</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+foot(META),
+    init:staticInit
+  };
+
+  return [titleSlide, conceptSlide, growthSlide, endSlide];
+
+  /* ---------- DEMO SLIDES - DELETE THESE THREE AND WRITE YOUR OWN (end) ---------- */
+}
+
+/* ============================================================== */
+/* ===== 4. DECK CONTENT - EDIT ONLY BETWEEN THESE FENCES ======= */
+/* ===== (end) ================================================== */
+/* ============================================================== */
+
+
+/* ============================================================== */
+/* ===== ENGINE JS 2/2 - PLAYER - DO NOT EDIT (start) =========== */
+/* ============================================================== */
+var stage=document.getElementById('stage');
+var SL=[], cur=0, step=0, playing=false, timer=null, TOTAL=0;
+var pgEl=document.getElementById('pg'), topEl=document.getElementById('top');
+
+function cssNum(name,dflt){
+  var v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return isNaN(v)?dflt:v;
+}
+function oops(msg){
+  document.getElementById('oopsmsg').innerHTML='<code>'+esc(msg)+'</code>';
+  document.getElementById('oops').classList.add('open');
+}
+
+function mount(specs,M){
+  SL=specs.map(function(sp,i){
+    var el=document.createElement('section');
+    el.className='slide'+(sp.cls?' '+sp.cls:'');
+    el.setAttribute('data-idx',i);
+    try{
+      el.innerHTML=sp.html;
+    }catch(e){
+      el.innerHTML='<div style="padding:60px"><h2>Slide '+(i+1)+' failed to render</h2></div>';
+      oops('Slide '+(i+1)+' html: '+e.message);
+    }
+    stage.appendChild(el);
+    var ctl;
+    try{
+      ctl=sp.init?sp.init(el):staticInit();
+    }catch(e){
+      ctl=staticInit(); oops('Slide '+(i+1)+' init(): '+e.message);
+    }
+    if(!ctl||typeof ctl.apply!=='function'){ctl=staticInit();}
+    if(typeof ctl.max!=='number'||isNaN(ctl.max))ctl.max=0;
+    return {el:el,max:ctl.max,apply:ctl.apply,demo:!!sp.demo,title:sp.title||('Slide '+(i+1))};
+  });
+  SL.forEach(function(s,i){
+    var p=s.el.querySelector('.pgnum');
+    if(p)p.textContent=String(i+1).padStart(2,'0')+' / '+String(SL.length).padStart(2,'0');
+    TOTAL+=s.max+1;
+  });
+}
+
+function globalIndex(i,st){
+  var g=0; for(var k=0;k<i;k++)g+=SL[k].max+1;
+  return g+st;
+}
+function show(i,st){
+  i=Math.max(0,Math.min(SL.length-1,i));
+  cur=i;
+  var s=SL[cur];
+  step=Math.max(0,Math.min(s.max, st===undefined?0:st));
+  SL.forEach(function(x,k){
+    var live=(k===cur);
+    x.el.classList.toggle('live',live);
+    if(live){x.el.removeAttribute('aria-hidden');}
+    else{x.el.setAttribute('aria-hidden','true');}
+  });
+  try{ s.apply(step); }catch(e){ oops('Slide '+(cur+1)+' apply('+step+'): '+e.message); }
+  pgEl.textContent=(cur+1)+' / '+SL.length+(s.max?'  ·  '+(step+1)+'/'+(s.max+1):'');
+  topEl.style.width=((globalIndex(cur,step)+1)/TOTAL*100)+'%';
+}
+function next(){
+  var s=SL[cur];
+  if(step<s.max)show(cur,step+1);
+  else if(cur<SL.length-1)show(cur+1,0);
+  else stopPlay();
+}
+function prev(){
+  if(step>0)show(cur,step-1);
+  else if(cur>0)show(cur-1,SL[cur-1].max);
+}
+function slideBy(d){
+  var i=cur+d;
+  if(i<0||i>=SL.length)return;
+  show(i, d<0?SL[i].max:0);
+}
+function atEnd(){return cur===SL.length-1&&step===SL[cur].max;}
+function stopPlay(){
+  playing=false; clearTimeout(timer);
+  var b=document.getElementById('bplay'); b.textContent='Play'; b.classList.remove('on');
+}
+function tick(){
+  if(!playing)return;
+  if(atEnd()){stopPlay();return;}
+  next();
+  timer=setTimeout(tick,cssNum('--autoplay',650));
+}
+function togglePlay(){
+  if(playing){stopPlay();return;}
+  if(atEnd())show(0,0);
+  playing=true;
+  var b=document.getElementById('bplay'); b.textContent='Pause'; b.classList.add('on');
+  timer=setTimeout(tick,cssNum('--autoplay',650));
+}
+
+/* --- boot --- */
+try{
+  mount(deckSpecs(),META);
+}catch(e){
+  oops('deckSpecs() threw: '+e.message);
+}
+if(!SL.length){
+  stage.innerHTML='<section class="slide live" style="place-content:center;text-align:center">'+
+    '<h2 style="font-family:var(--font-display)">Empty deck</h2>'+
+    '<p class="lead" style="margin:8px auto 0">deckSpecs() returned no slides.</p></section>';
+}else{
+  show(0,0);
+}
+window.addEventListener('error',function(e){oops(e.message);});
+
+document.getElementById('bnext').onclick=function(){stopPlay();next();};
+document.getElementById('bprev').onclick=function(){stopPlay();prev();};
+document.getElementById('bplay').onclick=togglePlay;
+document.getElementById('bhelp').onclick=function(){toggleHelp();};
+document.getElementById('help').onclick=function(e){if(e.target===this)this.classList.remove('open');};
+document.getElementById('oops').onclick=function(e){if(e.target===this)this.classList.remove('open');};
+function toggleHelp(){document.getElementById('help').classList.toggle('open');}
+
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key, helpOpen=document.getElementById('help').classList.contains('open');
+  if(helpOpen&&k!=='Escape'&&k!=='h'&&k!=='H'&&k!=='?')return;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();stopPlay();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();stopPlay();prev();}
+  else if(k==='ArrowDown'){e.preventDefault();stopPlay();slideBy(1);}
+  else if(k==='ArrowUp'){e.preventDefault();stopPlay();slideBy(-1);}
+  else if(k==='Home'){e.preventDefault();stopPlay();show(0,0);}
+  else if(k==='End'){e.preventDefault();stopPlay();show(SL.length-1,0);}
+  else if(k==='p'||k==='P'){togglePlay();}
+  else if(k==='h'||k==='H'||k==='?'){toggleHelp();}
+  else if(k==='b'||k==='B'){document.body.classList.toggle('blanked');}
+  else if(k==='d'||k==='D'){document.body.classList.toggle('selectable');}
+  else if(k==='e'||k==='E'){clearInk();}
+  else if(k==='Escape'){
+    document.getElementById('help').classList.remove('open');
+    document.getElementById('oops').classList.remove('open');
+    document.body.classList.remove('blanked');
+    clearInk();
+  }
+  else if(k==='f'||k==='F'){
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }
+  else if(k>='1'&&k<='4'){setPen(Number(k)-1);}
+});
+
+/* --- fit the fixed stage to the viewport --- */
+function fit(){
+  var s=Math.min(window.innerWidth/1280, window.innerHeight/720)*0.965;
+  stage.style.transform='scale('+s+')';
+}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',fit);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+fit();
+
+/* --- auto-hide toolbar --- */
+var idleT=null;
+function wake(){
+  document.body.classList.remove('idle');
+  clearTimeout(idleT);
+  idleT=setTimeout(function(){document.body.classList.add('idle');},2500);
+}
+window.addEventListener('pointermove',wake);
+window.addEventListener('keydown',wake);
+wake();
+
+/* --- glowing ink (pointer events: mouse, pen and touch) --- */
+var PENS=['#E11D48','#E8A317','#1B4F9C','#0E9F6E'], penIdx=0;
+var pensEl=document.getElementById('pens');
+PENS.forEach(function(c,i){
+  var b=document.createElement('b');
+  b.style.background=c; b.title='Pen '+(i+1);
+  b.onclick=function(){setPen(i);};
+  pensEl.appendChild(b);
+});
+function setPen(i){
+  penIdx=i;
+  [].slice.call(pensEl.children).forEach(function(b,k){b.classList.toggle('sel',k===i);});
+}
+setPen(1);
+
+var cv=document.getElementById('draw'), cx=cv.getContext('2d');
+var strokes=[], live=null, raf=null;
+function sizeCanvas(){
+  var d=window.devicePixelRatio||1;
+  cv.width=window.innerWidth*d; cv.height=window.innerHeight*d;
+  cv.style.width=window.innerWidth+'px'; cv.style.height=window.innerHeight+'px';
+  cx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',sizeCanvas); sizeCanvas();
+
+function isUI(t){return t&&t.closest&&t.closest('button,a,input,select,kbd,#bar,#help,#oops,#checkpanel,.nodraw');}
+
+window.addEventListener('pointerdown',function(e){
+  if(isUI(e.target))return;
+  if(e.pointerType==='touch'){
+    /* touch is for advancing, not drawing - a finger is a terrible pen */
+    stopPlay();
+    if(e.clientX < window.innerWidth*0.35) prev(); else next();
+    return;
+  }
+  if(e.button!==0)return;
+  live={pts:[[e.clientX,e.clientY]], t:performance.now(), c:PENS[penIdx],
+        w:e.pressure?Math.max(2,e.pressure*7):4.2};
+  strokes.push(live); loop();
+  if(e.target.setPointerCapture)try{e.target.setPointerCapture(e.pointerId);}catch(err){}
+});
+window.addEventListener('pointermove',function(e){
+  if(!live)return;
+  var p=live.pts[live.pts.length-1];
+  if(Math.abs(p[0]-e.clientX)+Math.abs(p[1]-e.clientY)<1.2)return;
+  live.pts.push([e.clientX,e.clientY]); live.t=performance.now();
+});
+function endStroke(){if(live){live.t=performance.now();live=null;}}
+window.addEventListener('pointerup',endStroke);
+window.addEventListener('pointercancel',endStroke);
+window.addEventListener('blur',endStroke);
+function clearInk(){strokes=[];live=null;cx.clearRect(0,0,window.innerWidth,window.innerHeight);}
+
+function path(s){
+  cx.beginPath();
+  var p=s.pts;
+  if(p.length===1){cx.arc(p[0][0],p[0][1],2.2,0,Math.PI*2);return true;}
+  cx.moveTo(p[0][0],p[0][1]);
+  for(var i=1;i<p.length-1;i++){
+    var mx=(p[i][0]+p[i+1][0])/2, my=(p[i][1]+p[i+1][1])/2;
+    cx.quadraticCurveTo(p[i][0],p[i][1],mx,my);
+  }
+  cx.lineTo(p[p.length-1][0],p[p.length-1][1]);
+  return false;
+}
+function drawStroke(s,a){
+  cx.save();
+  cx.lineCap='round'; cx.lineJoin='round'; cx.shadowColor=s.c;
+  var dot;
+  cx.globalAlpha=a*0.30; cx.strokeStyle=s.c; cx.fillStyle=s.c;
+  cx.lineWidth=(s.w||4.2)*3.5; cx.shadowBlur=24;
+  dot=path(s); if(dot)cx.fill(); else cx.stroke();
+  cx.globalAlpha=a*0.95; cx.lineWidth=s.w||4.2; cx.shadowBlur=12;
+  dot=path(s); if(dot)cx.fill(); else cx.stroke();
+  cx.globalAlpha=a*0.75; cx.strokeStyle='#fff'; cx.lineWidth=1.3; cx.shadowBlur=0;
+  dot=path(s); if(!dot)cx.stroke();
+  cx.restore();
+}
+function frame(){
+  var now=performance.now(), LIFE=cssNum('--ink-life',3000), FADE=cssNum('--ink-fade',1400);
+  cx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  strokes=strokes.filter(function(s){return s===live||now-s.t<LIFE;});
+  strokes.forEach(function(s){
+    var age=now-s.t, a=1;
+    if(s!==live&&age>LIFE-FADE)a=1-(age-(LIFE-FADE))/FADE;
+    drawStroke(s,Math.max(0,Math.min(1,a)));
+  });
+  if(strokes.length)raf=requestAnimationFrame(frame);
+  else{raf=null;cx.clearRect(0,0,window.innerWidth,window.innerHeight);}
+}
+function loop(){if(raf==null)raf=requestAnimationFrame(frame);}
+
+/* --- print: reveal every step so Ctrl+P gives one page per slide --- */
+var printSaved=null;
+function prepPrint(){
+  printSaved=[cur,step];
+  SL.forEach(function(s){try{s.apply(s.max);}catch(e){}});
+  SL.forEach(function(s){s.el.classList.add('live');});
+}
+function endPrint(){
+  if(!printSaved)return;
+  show(printSaved[0],printSaved[1]);
+  printSaved=null;
+}
+window.addEventListener('beforeprint',prepPrint);
+window.addEventListener('afterprint',endPrint);
+
+/* --- self-check: find content clipped by the fixed 720px stage --- */
+function selOf(el,root){
+  var parts=[],n=el,d=0;
+  while(n&&n!==root&&d<4){
+    var s=n.tagName.toLowerCase();
+    if(n.classList&&n.classList.length)s+='.'+n.classList[0];
+    parts.unshift(s); n=n.parentElement; d++;
+  }
+  return parts.join(' > ');
+}
+function runCheck(){
+  var saved=[cur,step], issues=[], seen={};
+  document.body.classList.add('deck-checking');
+  SL.forEach(function(rec,i){
+    for(var k=0;k<=rec.max;k++){
+      try{rec.apply(k);}catch(e){continue;}
+      var box=rec.el.getBoundingClientRect();
+      if(rec.el.scrollHeight-rec.el.clientHeight>2)
+        add(i,k,rec.el,rec,'slide content is taller than the slide',rec.el.scrollHeight-rec.el.clientHeight);
+      var all=rec.el.querySelectorAll('*');
+      for(var n=0;n<all.length;n++){
+        var el=all[n];
+        if(el.namespaceURI!=='http://www.w3.org/1999/xhtml')continue;
+        if(el.closest('[data-overflow="ok"]'))continue;
+        var cs=getComputedStyle(el);
+        if(cs.display==='none'||cs.position==='fixed')continue;
+        var r=el.getBoundingClientRect();
+        if(!r.width&&!r.height)continue;
+        var out=Math.max(box.top-r.top, r.bottom-box.bottom, box.left-r.left, r.right-box.right);
+        if(out>1)add(i,k,el,rec,'outside the slide',out);
+        if(cs.overflowY!=='visible'&&el.scrollHeight-el.clientHeight>2)
+          add(i,k,el,rec,'clipped vertically',el.scrollHeight-el.clientHeight);
+        if(cs.overflowX!=='visible'&&el.scrollWidth-el.clientWidth>2)
+          add(i,k,el,rec,'clipped horizontally',el.scrollWidth-el.clientWidth);
+      }
+    }
+  });
+  function add(i,k,el,rec,kind,px){
+    var sel=selOf(el,rec.el)||'the slide itself', key=i+'|'+sel+'|'+kind;
+    px=Math.round(px);
+    if(seen[key]){seen[key].px=Math.max(seen[key].px,px);seen[key].n++;return;}
+    var row={slide:i,title:rec.title,step:k,sel:sel,kind:kind,px:px,n:1,el:el};
+    seen[key]=row; issues.push(row);
+  }
+  document.body.classList.remove('deck-checking');
+  show(saved[0],saved[1]);
+
+  var demos=SL.filter(function(s){return s.demo;}).length;
+  if(demos)console.warn('DECK-CHECK: '+demos+' demo slide(s) still in the deck - delete them.');
+  var errs=issues.filter(function(x){return x.px>4;});
+  window.__deckCheck={ok:errs.length===0,errors:errs.length,warnings:issues.length-errs.length,
+                      slides:SL.length,demoSlides:demos,
+                      issues:issues.map(function(x){
+                        return {slide:x.slide+1,title:x.title,step:x.step,sel:x.sel,kind:x.kind,px:x.px};})};
+  console.log('DECK-CHECK: '+SL.length+' slides, '+errs.length+' error(s), '+
+              (issues.length-errs.length)+' warning(s)');
+  if(issues.length&&console.table)console.table(window.__deckCheck.issues);
+
+  var panel=document.getElementById('checkpanel'), rows=document.getElementById('checkrows');
+  document.getElementById('checkcount').textContent=
+    issues.length?(errs.length+' error, '+(issues.length-errs.length)+' warn'):'all clear';
+  rows.innerHTML=issues.length
+    ? issues.map(function(x,n){
+        return '<div class="r'+(x.px>4?'':' warn')+'" data-i="'+n+'">'+
+          '<b>Slide '+(x.slide+1)+'</b> step '+x.step+' &middot; '+esc(x.sel)+
+          '<br>'+esc(x.kind)+' by '+x.px+'px'+(x.n>1?' (on '+x.n+' steps)':'')+'</div>';
+      }).join('')
+    : '<div class="ok">No clipped content on any slide or step.</div>';
+  rows.querySelectorAll('.r').forEach(function(r){
+    r.onclick=function(){
+      var x=issues[Number(r.dataset.i)];
+      stage.querySelectorAll('.check-hit').forEach(function(h){h.classList.remove('check-hit');});
+      show(x.slide,x.step);
+      x.el.classList.add('check-hit');
+    };
+  });
+  panel.classList.add('open');
+  return window.__deckCheck;
+}
+document.getElementById('checkclose').onclick=function(){
+  document.getElementById('checkpanel').classList.remove('open');
+  stage.querySelectorAll('.check-hit').forEach(function(h){h.classList.remove('check-hit');});
+};
+window.deckCheck=runCheck;
+
+/* --- URL flags: ?check=1 to audit, ?print=1 for handout mode, #s=3.2 to deep link --- */
+(function(){
+  var q=new URLSearchParams(location.search);
+  /* Wait for webfonts before measuring - fallback metrics give wrong answers.
+     Race it against a timeout so an offline deck still audits. */
+  function ready(fn){
+    var done=false;
+    function go(){
+      if(done)return; done=true;
+      /* a timer, not requestAnimationFrame - rAF never fires in a background tab,
+         which is exactly where a headless check runs */
+      setTimeout(function(){
+        try{fn();}catch(e){console.error('DECK-CHECK failed: '+e.message);}
+      },80);
+    }
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go).catch(go);
+    setTimeout(go,1500);
+  }
+  function gotoHash(){
+    var h=location.hash.match(/^#s=(\d+)(?:\.(\d+))?/);
+    if(h)show(Number(h[1])-1, h[2]?Number(h[2]):0);
+  }
+  gotoHash();
+  window.addEventListener('hashchange',gotoHash);
+  if(q.get('check'))ready(runCheck);
+  if(q.get('print')){ready(function(){
+    prepPrint();
+    document.getElementById('printhint').classList.add('open');
+  });}
+})();
+/* ===== ENGINE JS 2/2 - PLAYER - DO NOT EDIT (end) ============= */
+</script>
+</body>
+</html>
