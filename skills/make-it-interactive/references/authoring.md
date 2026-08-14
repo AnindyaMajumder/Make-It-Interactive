@@ -139,7 +139,11 @@ progress rail; pass nothing for a plain title. `phases` is free text - `['Causes
 
 ### Diagram scaffolds
 
-Three ready-made layouts so common simulations need no custom CSS:
+Three ready-made layouts so common simulations need no custom CSS. Each divides the
+panel width between its items, so **the item count is a budget**: in a half-width
+panel keep to 3-4 stages or 5 cells; full width takes 5-6 stages or 8 cells. Past that
+the labels wrap to three lines and it stops reading as a diagram. Shorten the label
+text before adding items.
 
 ```html
 <!-- a row of values, each with a label under it -->
