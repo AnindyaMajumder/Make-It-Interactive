@@ -118,6 +118,50 @@ Ask three extra questions in the interview:
 Then mark every non-obvious factual claim `verify:` in the outline. The teacher's name
 goes on this deck; they need to know which lines came from you rather than from a source.
 
+## Getting a picture from the source into the deck
+
+The deck is **one file**. An `<img src="media/fig1.png">` works on your machine and
+breaks the moment the teacher emails it or copies it to a USB stick. Every image must
+be inlined.
+
+**First ask whether it needs to be a picture at all.** A diagram you redraw as inline
+SVG is sharper on a projector, follows the theme, weighs a few hundred bytes instead of
+a few hundred kilobytes, and can be animated with `data-mk`. For anything made of
+boxes, arrows, axes or circles, redraw it. Reach for a raster only when the content is
+genuinely photographic - a micrograph, a manuscript scan, a historical photo, an X-ray.
+
+When you do need the raster:
+
+```sh
+# 1. pull it out
+pdfimages -png -f 4 -l 4 lecture.pdf fig        # or: unzip -o deck.pptx 'ppt/media/*' -d media/
+
+# 2. shrink it first - a slide is 1280px wide, nothing needs to be bigger
+#    (skip if ImageMagick is absent; then just accept the larger file)
+magick fig-000.png -resize 900x -quality 82 fig-small.jpg
+
+# 3. inline it
+python3 -c "import base64,sys; p=sys.argv[1]; \
+m='image/jpeg' if p.endswith(('.jpg','.jpeg')) else 'image/png'; \
+print('data:'+m+';base64,'+base64.b64encode(open(p,'rb').read()).decode())" fig-small.jpg
+```
+
+Then in the slide:
+
+```html
+<img src="data:image/jpeg;base64,/9j/4AAQ..." alt="Cross-section of a leaf"
+     style="max-width:100%;max-height:100%;border-radius:12px">
+```
+
+**Watch the total size.** Base64 inflates a file by about a third, and `?check=1`
+reports the deck's size. Keep the whole deck under about 5 MB - past that it is slow to
+open and awkward to email, which defeats the point of a single file. Two or three
+photographs is usually the sensible limit; if a lecture needs more, tell the user and
+let them decide whether to link to an album instead.
+
+Always write a real `alt`. It is what a screen reader announces and what you will read
+when you come back to the source six months later.
+
 ## Housekeeping
 
 - Extracted text over 40 KB goes to `./.make-it-interactive/extract/<name>.txt` rather
